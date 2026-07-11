@@ -1,0 +1,30 @@
+# Environment and secrets
+.env
+api/.env
+console/.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+api/.venv/
+
+# Node
+console/node_modules/
+console/dist/
+console/*.tsbuildinfo
+console/vite.config.js
+console/vite.config.d.ts
+
+# Runtime data
+api/data/*.db
+api/data/*.sqlite*
+api/storage/*
+!api/storage/.gitkeep
+!api/data/.gitkeep
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

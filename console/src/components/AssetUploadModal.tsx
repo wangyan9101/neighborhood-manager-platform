@@ -1,0 +1,12 @@
+import { useState } from 'react'
+import { App, Form, Input, Modal, Progress, Upload } from 'antd'
+import { InboxOutlined } from '@ant-design/icons'
+import { upload } from '../api/client'
+import type { GameAsset } from '../types'
+export function AssetUploadModal({open,onClose,onSuccess}:{open:boolean;onClose:()=>void;onSuccess:()=>void}) {
+ const [form]=Form.useForm();const [file,setFile]=useState<File>();const [loading,setLoading]=useState(false);const [progress,setProgress]=useState(0);const {message}=App.useApp()
+ const reset=()=>{form.resetFields();setFile(undefined);setProgress(0)}
+ const close=()=>{if(loading)return;reset();onClose()}
+ const submit=async()=>{try{const values=await form.validateFields();if(!file){message.error('请选择文件');return}setLoading(true);const fd=new FormData();fd.append('file',file);Object.entries(values).forEach(([k,v])=>fd.append(k,String(v??'')));await upload<GameAsset>('/game-assets/upload',fd,setProgress);message.success('资源上传成功');reset();onClose();onSuccess()}catch(e){if(e instanceof Error&&!('errorFields'in e))message.error(e.message)}finally{setLoading(false)}}
+ return <Modal title="上传游戏资源" open={open} onCancel={close} onOk={submit} confirmLoading={loading} okText="上传" width={620} destroyOnClose><Form form={form} layout="vertical"><Form.Item label="文件" required><Upload.Dragger accept=".png,.jpg,.jpeg,.webp,.mp3,.wav,.ogg,.json,.csv,.zip,.txt,.pdf" maxCount={1} beforeUpload={f=>{setFile(f);return false}} onRemove={()=>setFile(undefined)} fileList={file?[file as never]:[]}><p className="ant-upload-drag-icon"><InboxOutlined/></p><p>拖拽或点击选择文件（最大限制由服务端配置）</p></Upload.Dragger></Form.Item>{loading&&<Progress percent={progress} size="small"/>}<Form.Item name="key" label="Key" rules={[{required:true,message:'请输入 key'},{pattern:/^[a-zA-Z0-9._-]+$/,message:'Key 格式不正确'}]}><Input placeholder="asset.ui.community-icon"/></Form.Item><Form.Item name="name" label="名称" rules={[{required:true,message:'请输入名称'}]}><Input/></Form.Item><div className="form-grid"><Form.Item name="category" label="分类" rules={[{required:true,message:'请输入分类'}]}><Input placeholder="ui / environment"/></Form.Item><Form.Item name="version" label="版本" rules={[{required:true,message:'请输入版本'}]}><Input placeholder="1.0.0"/></Form.Item></div><Form.Item name="tags" label="标签"><Input placeholder="多个标签用逗号分隔"/></Form.Item><Form.Item name="description" label="说明"><Input.TextArea rows={3}/></Form.Item></Form></Modal>
+}

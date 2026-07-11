@@ -1,0 +1,8 @@
+import { useState } from 'react'
+import { LockOutlined, UserOutlined } from '@ant-design/icons'
+import { App, Button, Card, Form, Input, Typography } from 'antd'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { auth, request } from '../api/client'
+import type { Admin } from '../types'
+export function LoginPage(){const nav=useNavigate();const {message}=App.useApp();const[loading,setLoading]=useState(false);if(auth.get())return <Navigate to="/dashboard" replace/>;const submit=async(v:{username:string;password:string})=>{setLoading(true);try{const data=await request<{access_token:string;user:Admin}>('/auth/login',{method:'POST',body:JSON.stringify(v)});auth.set(data.access_token);nav('/dashboard',{replace:true})}catch(e){message.error(e instanceof Error?e.message:'登录失败')}finally{setLoading(false)}};return <div className="login-page"><div className="login-intro"><div className="brand large"><span className="brand-mark">邻</span><span>小区经理</span></div><Typography.Title>把游戏配置和资源，<br/>放在一个可靠的地方。</Typography.Title><Typography.Paragraph>面向 Unity 社区运维模拟游戏的轻量管理平台</Typography.Paragraph></div><Card className="login-card"><Typography.Title level={3}>管理员登录</Typography.Title><Typography.Text type="secondary">使用环境变量中配置的管理员账号</Typography.Text><Form layout="vertical" onFinish={submit} requiredMark={false} size="large"><Form.Item name="username" label="用户名" rules={[{required:true,message:'请输入用户名'}]}><Input prefix={<UserOutlined/>} autoComplete="username"/></Form.Item><Form.Item name="password" label="密码" rules={[{required:true,message:'请输入密码'}]}><Input.Password prefix={<LockOutlined/>} autoComplete="current-password"/></Form.Item><Button type="primary" htmlType="submit" loading={loading} block>登录平台</Button></Form></Card></div>}
+

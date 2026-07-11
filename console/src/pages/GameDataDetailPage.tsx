@@ -1,0 +1,10 @@
+import { ArrowLeftOutlined, DownloadOutlined, ThunderboltOutlined } from '@ant-design/icons'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { App, Button, Card, Descriptions, Skeleton, Space, Tag, Typography } from 'antd'
+import { useNavigate, useParams } from 'react-router-dom'
+import { download, request } from '../api/client'
+import { PageHeader } from '../components/PageHeader'
+import { StatusTag } from '../components/StatusTag'
+import type { GameData } from '../types'
+import { categoryName, formatBytes, formatTime } from '../utils/format'
+export function GameDataDetailPage(){const{id}=useParams();const nav=useNavigate();const qc=useQueryClient();const{message}=App.useApp();const{data,isLoading}=useQuery({queryKey:['game-data-detail',id],queryFn:()=>request<GameData>(`/game-data/${id}`)});if(isLoading)return <Skeleton active/>;if(!data)return null;return <><PageHeader title={data.name} description={data.key} extra={<Space><Button icon={<ArrowLeftOutlined/>} onClick={()=>nav('/game-data')}>返回</Button>{data.status!=='active'&&<Button type="primary" icon={<ThunderboltOutlined/>} onClick={async()=>{await request(`/game-data/${id}/activate`,{method:'PATCH'});message.success('已激活');qc.invalidateQueries({queryKey:['game-data-detail',id]})}}>设为生效</Button>}<Button icon={<DownloadOutlined/>} onClick={()=>download(`/game-data/${id}/download`,data.original_filename)}>下载</Button></Space>}/><Card><Descriptions column={{xs:1,sm:2,lg:3}} items={[{label:'分类',children:categoryName[data.category]||data.category},{label:'版本',children:data.version},{label:'状态',children:<StatusTag status={data.status}/>},{label:'格式',children:<Tag>{data.format.toUpperCase()}</Tag>},{label:'文件大小',children:formatBytes(data.file_size)},{label:'更新时间',children:formatTime(data.updated_at)},{label:'原始文件',children:data.original_filename},{label:'SHA-256',span:2,children:<Typography.Text copyable className="mono">{data.sha256}</Typography.Text>},{label:'说明',span:3,children:data.description||'—'}]}/></Card><Card title="解析内容" className="section-row"><pre className="code-preview">{JSON.stringify(data.parsed_content,null,2)}</pre></Card></>}

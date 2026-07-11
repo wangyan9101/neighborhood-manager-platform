@@ -1,0 +1,1 @@
+.asset-name-cell{display:flex;align-items:center;gap:10px}.asset-thumb{width:42px;height:42px;flex:0 0 42px;border-radius:6px;border:1px solid #e4ebe8;object-fit:cover;background:#f5f8f7}.asset-thumb.fallback{display:grid;place-items:center;color:#6f8c84;font-size:18px}
